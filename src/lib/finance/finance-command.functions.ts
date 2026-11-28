@@ -241,7 +241,7 @@ export const executeFinanceCommand = createServerFn({ method: "POST" })
       await assertCompanyPlanFeature(
         data.companyId,
         "automacoes",
-        "Metas e recorrências estão disponíveis no plano Pro.",
+        "Metas e recorrências estão disponíveis nos planos Basic e PRO.",
       );
     }
     // Trava otimista: só um clique muda "ready" → "executing", evitando lançamento em dobro.

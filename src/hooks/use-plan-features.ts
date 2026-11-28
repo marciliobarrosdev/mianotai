@@ -49,7 +49,7 @@ export function usePlanFeatures(companyId?: string): PlanUsageState {
     loading,
     slug,
     planName: state?.plan?.nome || "Basic",
-    features: featuresFor(slug),
+    features: featuresFor(state?.plan?.slug),
     limites: {
       ...(state?.plan?.limites || { usuarios: 1, contatos: 1000, mensagens: 1500 }),
       instancias: 1,

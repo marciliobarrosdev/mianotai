@@ -204,6 +204,13 @@
       "when": 1795566280628,
       "tag": "0028_paid_signup_checkout_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795898661931,
+      "tag": "0029_mia_appointments_and_basic_whatsapp",
+      "breakpoints": true
     }
   ]
 }

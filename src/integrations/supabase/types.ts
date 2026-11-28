@@ -1426,6 +1426,56 @@ export type Database = {
           },
         ]
       }
+      fin_compromisso: {
+        Row: {
+          ai_command_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          data: string
+          fonte: string
+          hora: string | null
+          id: string
+          notas: string | null
+          status: string
+          titulo: string
+        }
+        Insert: {
+          ai_command_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          data: string
+          fonte?: string
+          hora?: string | null
+          id?: string
+          notas?: string | null
+          status?: string
+          titulo: string
+        }
+        Update: {
+          ai_command_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          data?: string
+          fonte?: string
+          hora?: string | null
+          id?: string
+          notas?: string | null
+          status?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_compromisso_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fin_conta: {
         Row: {
           ativo: boolean

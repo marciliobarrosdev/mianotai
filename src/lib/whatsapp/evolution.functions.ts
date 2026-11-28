@@ -60,7 +60,7 @@ export const connectWhatsapp = createServerFn({ method: "POST" })
     await assertCompanyPlanFeature(
       companyId,
       "automacoes",
-      "O WhatsApp financeiro está disponível no plano Pro.",
+      "O WhatsApp com a MIA está disponível nos planos Basic e PRO.",
     );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;

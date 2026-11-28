@@ -136,19 +136,19 @@ function ConexaoPage() {
         <Card className="overflow-hidden rounded-[30px] border-violet-200 shadow-[var(--shadow-card)]">
           <div className="bg-gradient-to-br from-[#170c25] via-[#2b1045] to-violet-700 p-7 text-white sm:p-10">
             <div className="text-[10px] font-black uppercase tracking-[.18em] text-violet-200">
-              Recurso do plano Pro
+              Recurso dos planos Basic e PRO
             </div>
             <h1 className="mt-3 font-display text-3xl font-black tracking-[-.04em] sm:text-4xl">
               Fale com a {branding.assistantName} pelo WhatsApp.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-violet-100">
-              No Basic, voz, texto, foto, calendário e lembretes funcionam no aplicativo. O Pro
-              também libera o número oficial da assistente — sem número extra, servidor ou API para
-              você configurar.
+              No plano Gratuito, voz, texto, foto, calendário e lembretes funcionam no aplicativo.
+              Os planos Basic e PRO liberam o número oficial da assistente — sem número extra,
+              servidor ou API para você configurar.
             </p>
             <Button asChild className="mt-6 rounded-xl bg-white text-violet-900 hover:bg-violet-50">
-              <Link to="/app/checkout" search={{ plano: "pro" }}>
-                Ver plano Pro
+              <Link to="/app/checkout" search={{ plano: "starter" }}>
+                Ver planos Basic e PRO
               </Link>
             </Button>
           </div>

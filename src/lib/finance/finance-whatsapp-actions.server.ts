@@ -170,6 +170,9 @@ export async function execute(db: any, companyId: string, userId: string, comman
     });
     if (saved.error) throw new Error(saved.error.message);
     result = { message: `${draft.summary} foi programado para repetir ${draft.frequency}.` };
+  } else if (draft.intent === "create_appointment") {
+    const { saveAppointment } = await import("@/lib/finance/appointments.server");
+    result = { message: await saveAppointment(db, { companyId, userId, draft, commandId: command.id, source: "whatsapp" }) };
   } else throw new Error("Esse pedido ainda não pode ser executado.");
   const done = await db
     .from("marcia_ai_command")

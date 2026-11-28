@@ -18,7 +18,8 @@ export const PLAN_FEATURES: Record<PlanSlug, PlanFeatures> = {
   starter: {
     lovableAI: true,
     googleCalendar: false,
-    automacoes: false,
+    // WhatsApp com a MIA (e metas/recorrências) faz parte do Basic e do PRO.
+    automacoes: true,
     apiWebhooks: false,
     relatoriosAvancados: false,
     suportePrioritario: false,
@@ -57,5 +58,7 @@ export function normalizePlanSlug(slug?: string | null): PlanSlug {
 }
 
 export function featuresFor(slug?: string | null): PlanFeatures {
+  // Gratuito: mesmas funções do Basic no app, mas sem WhatsApp com a MIA.
+  if (String(slug || "").toLowerCase() === "free") return { ...PLAN_FEATURES.starter, automacoes: false };
   return PLAN_FEATURES[normalizePlanSlug(slug)];
 }

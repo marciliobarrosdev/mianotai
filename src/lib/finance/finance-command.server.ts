@@ -276,5 +276,9 @@ export async function executeFinanceDraft({
       recurrenceId: saved.data.id,
     };
   }
+  if (draft.intent === "create_appointment") {
+    const { saveAppointment } = await import("@/lib/finance/appointments.server");
+    return { message: await saveAppointment(db, { companyId, userId, draft, commandId, source: "ia" }) };
+  }
   throw new Error("Esse tipo de pedido ainda não pode ser executado.");
 }

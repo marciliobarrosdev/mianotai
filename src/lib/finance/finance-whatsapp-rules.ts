@@ -20,6 +20,7 @@ export type FinanceIntent =
   | "create_budget"
   | "create_goal"
   | "create_recurring"
+  | "create_appointment"
   | "query_summary"
   | "unknown";
 
@@ -43,6 +44,8 @@ export type Draft = {
     | null;
   paymentStatus?: "paid" | "pending" | null;
   date?: string | null;
+  /** Hora do compromisso (HH:MM), só em create_appointment. */
+  time?: string | null;
   frequency?: "semanal" | "quinzenal" | "mensal" | "anual" | null;
   targetCents?: number | null;
   deadline?: string | null;
@@ -62,6 +65,7 @@ export const INTENTS = new Set<FinanceIntent>([
   "create_budget",
   "create_goal",
   "create_recurring",
+  "create_appointment",
   "query_summary",
   "unknown",
 ]);
@@ -116,6 +120,7 @@ export function normalize(value: unknown): Draft {
     paymentMethod: method && isPaymentMethod(method) ? (method as Draft["paymentMethod"]) : null,
     paymentStatus: status === "paid" || status === "pending" ? status : null,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || "")) ? String(raw.date) : null,
+    time: /^\d{2}:\d{2}$/.test(String(raw.time || "")) ? String(raw.time) : null,
     frequency:
       frequency && ["semanal", "quinzenal", "mensal", "anual"].includes(frequency)
         ? (frequency as Draft["frequency"])
@@ -195,6 +200,8 @@ export function missing(draft: Draft) {
 export function missingBase(draft: Draft): string[] {
   if (draft.intent === "unknown") return ["intent"];
   if (draft.intent === "query_summary") return [];
+  if (draft.intent === "create_appointment")
+    return [!draft.summary ? "appointment" : "", !draft.date ? "appointment_date" : ""].filter(Boolean);
   if (draft.intent === "create_budget")
     return [
       !draft.categoryName && !draft.categoryId ? "category" : "",
@@ -231,6 +238,9 @@ export function question(field: string, context: FinanceContext) {
     return "O que você quer fazer: registrar um gasto, uma receita, criar um orçamento ou uma meta?";
   if (field === "summary")
     return "Qual é a descrição? Pode responder do seu jeito, como mercado, aluguel ou salário.";
+  if (field === "appointment") return "Qual é o compromisso? Ex.: dentista, reunião com cliente.";
+  if (field === "appointment_date")
+    return "Para quando devo agendar? Pode responder amanhã às 15h, dia 10 ou a data completa.";
   if (field === "amount") return "Qual é o valor?";
   if (field === "date")
     return "Quando vence? Pode responder amanhã, dia 10 ou com a data completa.";
@@ -269,6 +279,7 @@ export function preview(draft: Draft) {
     draft.paymentMethod ? `Pagamento: ${paymentMethodLabel(draft.paymentMethod)}` : "",
     draft.frequency ? `Frequência: ${draft.frequency}` : "",
     draft.date ? `Data: ${new Date(`${draft.date}T12:00:00`).toLocaleDateString("pt-BR")}` : "",
+    draft.time ? `Hora: ${draft.time}` : "",
   ].filter(Boolean);
   return lines.map((line) => `• ${line}`).join("\n");
 }

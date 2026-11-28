@@ -22,6 +22,7 @@ export type FinanceCommandIntent =
   | "create_budget"
   | "create_goal"
   | "create_recurring"
+  | "create_appointment"
   | "query_summary"
   | "unknown";
 
@@ -48,6 +49,7 @@ export type FinanceCommandDraft = {
   paymentMethod?: PaymentMethod | null;
   paymentStatus?: PaymentStatus | null;
   date?: string | null;
+  time?: string | null;
   frequency?: "semanal" | "quinzenal" | "mensal" | "anual" | null;
   targetCents?: number | null;
   deadline?: string | null;
@@ -76,6 +78,7 @@ const INTENTS = new Set<FinanceCommandIntent>([
   "create_budget",
   "create_goal",
   "create_recurring",
+  "create_appointment",
   "query_summary",
   "unknown",
 ]);
@@ -142,6 +145,7 @@ export function normalizeDraft(value: unknown): FinanceCommandDraft {
     paymentMethod: method && PAYMENT_METHODS.has(method) ? method : null,
     paymentStatus: status === "paid" || status === "pending" ? status : null,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || "")) ? String(raw.date) : null,
+    time: /^\d{2}:\d{2}$/.test(String(raw.time || "")) ? String(raw.time) : null,
     frequency:
       frequency === "semanal" ||
       frequency === "quinzenal" ||
@@ -229,6 +233,8 @@ export function requiredFields(draft: FinanceCommandDraft): string[] {
 export function requiredFieldsBase(draft: FinanceCommandDraft): string[] {
   if (draft.intent === "unknown") return ["intent"];
   if (draft.intent === "query_summary") return [];
+  if (draft.intent === "create_appointment")
+    return [!draft.summary ? "appointment" : "", !draft.date ? "appointment_date" : ""].filter(Boolean);
   if (draft.intent === "create_budget") {
     return [
       !draft.categoryName && !draft.categoryId ? "category" : "",
@@ -278,6 +284,10 @@ export function questionFor(field: string, context: FinanceContext) {
         "Qual é a descrição? Pode responder do seu jeito, por exemplo: mercado, aluguel ou salário.",
       quickReplies: [],
     };
+  if (field === "appointment")
+    return { message: "Qual é o compromisso? Ex.: dentista, reunião com cliente.", quickReplies: [] };
+  if (field === "appointment_date")
+    return { message: "Para quando devo agendar?", quickReplies: ["Amanhã", "Daqui a 3 dias"] };
   if (field === "amount") return { message: "Qual é o valor?", quickReplies: [] };
   if (field === "date")
     return {
@@ -328,6 +338,7 @@ export function actionMessage(intent: FinanceCommandIntent) {
     create_budget: "Vou criar esse limite mensal. Confira antes de confirmar.",
     create_goal: "Vou criar essa meta financeira. Confira antes de confirmar.",
     create_recurring: "Vou programar esse lançamento recorrente. Confira antes de confirmar.",
+    create_appointment: "Vou agendar esse compromisso no seu calendário. Confira antes de confirmar.",
     query_summary: "Aqui está o seu resumo.",
     unknown: "Ainda não entendi o que você quer fazer.",
   };
@@ -357,6 +368,7 @@ export function previewFor(draft: FinanceCommandDraft) {
       label: "Data",
       value: new Date(`${draft.date}T12:00:00`).toLocaleDateString("pt-BR"),
     });
+  if (draft.time) rows.push({ label: "Hora", value: draft.time });
   return rows;
 }
 
@@ -376,6 +388,7 @@ REGRAS INEGOCIÁVEIS:
 - "gastei", "paguei", "comprei" significa despesa paga. "recebi", "caiu", "entrou" significa receita paga.
 - "conta", "boleto", "vai vencer", "tenho que pagar" ou "me lembre" significa create_bill e pagamento pendente.
 - "todo mês/semana/ano" significa create_recurring.
+- "agendar", "marcar", "compromisso", "consulta", "reunião" ou evento sem valor a pagar significa create_appointment com summary, date (YYYY-MM-DD) e time (HH:MM, só se dita). Não pede valor nem pagamento.
 - Se o usuário pedir saldo, resumo, quanto gastou ou quanto entrou, use query_summary e queryPeriod today|week|month|all.
 - categoryId e accountId só podem vir do CONTEXTO REAL.
 - paymentMethod é obrigatório em gastos, receitas, contas e recorrências: use somente pix, cartao (cartão de crédito), dinheiro, transferencia, boleto, salario ou outro. Preencha apenas se a pessoa disser ou o comprovante mostrar; nunca invente — deixe null para a MIA perguntar.
@@ -384,9 +397,9 @@ REGRAS INEGOCIÁVEIS:
 - Ao receber imagem ou PDF, leia somente dados legíveis como estabelecimento, total e data. Se houver dúvida, deixe o campo null para perguntar ao usuário.
 - Responda SOMENTE JSON válido.
 
-INTENTS: record_expense, record_income, create_bill, create_budget, create_goal, create_recurring, query_summary, unknown.
+INTENTS: record_expense, record_income, create_bill, create_budget, create_goal, create_recurring, create_appointment, query_summary, unknown.
 FORMATO:
-{"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}`;
+{"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"time":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}`;
 }
 
 /** Hoje no fuso de São Paulo (YYYY-MM-DD) — usado como data padrão de lançamentos. */

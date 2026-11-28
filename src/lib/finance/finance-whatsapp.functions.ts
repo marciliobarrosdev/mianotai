@@ -15,7 +15,7 @@ async function authorize(context: any, companyId: string) {
   await assertCompanyPlanFeature(
     companyId,
     "automacoes",
-    "O WhatsApp financeiro está disponível no plano Pro.",
+    "O WhatsApp com a MIA está disponível nos planos Basic e PRO.",
   );
 }
 

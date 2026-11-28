@@ -47,7 +47,7 @@ export async function pairFinanceWhatsapp(input: {
   if (!(await whatsappFinanceEnabled(input.db, input.companyId))) {
     return {
       ok: false,
-      reply: "O WhatsApp financeiro está disponível no plano Pro. Faça o upgrade no aplicativo.",
+      reply: "O WhatsApp com a MIA está disponível nos planos Basic e PRO. Faça o upgrade no aplicativo.",
     };
   }
   const pairing = await input.db
@@ -111,7 +111,7 @@ export async function handleFinanceWhatsapp(input: {
   if (!(await whatsappFinanceEnabled(input.db, input.companyId))) {
     return {
       authorized: false,
-      reply: "O WhatsApp financeiro está disponível no plano Pro. Faça o upgrade no aplicativo.",
+      reply: "O WhatsApp com a MIA está disponível nos planos Basic e PRO. Faça o upgrade no aplicativo.",
     };
   }
   const phoneE164 = `+${input.phone.replace(/\D/g, "")}`;
