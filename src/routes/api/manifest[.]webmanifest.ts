@@ -62,9 +62,9 @@ export const Route = createFileRoute("/api/manifest.webmanifest")({
                   purpose: "any",
                 },
                 {
-                  src: "/icons/mia-maskable.svg",
-                  sizes: "any",
-                  type: "image/svg+xml",
+                  src: "/icons/mia-maskable-512.png",
+                  sizes: "512x512",
+                  type: "image/png",
                   purpose: "maskable",
                 },
               ];

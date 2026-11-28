@@ -14,7 +14,14 @@ export const Route = createFileRoute("/api/public/cron/reminders")({
         const body = (await request.json().catch(() => ({}))) as { kind?: string };
         const jobs = await import("@/lib/finance/notification-jobs.server");
         const run =
-          body.kind === "summary" ? jobs.sendDailySummary : body.kind === "monthly" ? jobs.sendMonthlyReport : jobs.runAllForUser;
+          body.kind === "summary"
+            ? jobs.sendDailySummary
+            : body.kind === "monthly"
+              ? jobs.sendMonthlyReport
+              : body.kind === "morning"
+                ? async (db: any, c: string, u: string) =>
+                    (await jobs.runAllForUser(db, c, u)) + (await jobs.sendMorningBriefing(db, c, u))
+                : jobs.runAllForUser;
         const db = supabaseAdmin as any;
         const { data: members, error } = await db
           .from("company_user")

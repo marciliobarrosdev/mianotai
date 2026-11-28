@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/mia/page-kit";
 import { Button } from "@/components/ui/button";
 import { FinanceError, FinanceLoading } from "@/components/finance/finance-states";
 import { PlannerView } from "@/components/finance/planner-view";
+import { AppointmentsPanel } from "@/components/finance/appointments-panel";
 import { MiaChat } from "@/components/finance/mia-chat";
 import { useMiaFinanceChat } from "@/hooks/use-mia-finance-chat";
 import { getFinancePlanner, type FinancePlannerItem } from "@/lib/finance/finance-dashboard.functions";
@@ -196,7 +197,11 @@ function PlannerPage() {
             </>
           }
           aside={
-            extras ? (
+            <>
+            {companyId && (
+              <AppointmentsPanel companyId={companyId} first={range.first} last={range.last} defaultDate={toIsoDate(new Date())} />
+            )}
+            {extras ? (
               <RecurrencesPanel
                 extras={extras}
                 onToggle={async (id, active) => {
@@ -206,7 +211,8 @@ function PlannerPage() {
                   toast.success(active ? "Recorrência retomada." : "Recorrência pausada.");
                 }}
               />
-            ) : null
+            ) : null}
+            </>
           }
           renderAskMia={(label) => (
             <div className="grid gap-2 sm:grid-cols-2">

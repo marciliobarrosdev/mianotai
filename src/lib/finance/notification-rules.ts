@@ -139,3 +139,23 @@ export function shouldSendWhatsapp(
 export function whatsappText(n: { title: string; body?: string | null }) {
   return `🔔 *${n.title}*${n.body ? `\n${n.body}` : ""}\n\n— MIA, sua assistente MIAnota`;
 }
+
+/** Texto do aviso das 10h: contas atrasadas/de hoje/próximas e compromissos do dia. */
+export function morningBriefingText(input: {
+  overdue: number;
+  dueToday: Array<{ title: string; amountCents: number }>;
+  upcomingCount: number;
+  appointments: Array<{ title: string; time: string | null }>;
+}) {
+  const brl = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v / 100);
+  const parts: string[] = [];
+  if (input.dueToday.length)
+    parts.push(`Contas que vencem hoje: ${input.dueToday.map((b) => `${b.title} (${brl(b.amountCents)})`).join(", ")}.`);
+  else parts.push("Nenhuma conta vence hoje.");
+  if (input.overdue) parts.push(`${input.overdue} ${input.overdue === 1 ? "conta atrasada" : "contas atrasadas"}.`);
+  if (input.upcomingCount) parts.push(`${input.upcomingCount} nos próximos 3 dias.`);
+  if (input.appointments.length)
+    parts.push(`Compromissos de hoje: ${input.appointments.map((a) => (a.time ? `${a.time.slice(0, 5)} ${a.title}` : a.title)).join(", ")}.`);
+  else parts.push("Sem compromissos agendados para hoje.");
+  return parts.join(" ");
+}

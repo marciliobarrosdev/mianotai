@@ -3,6 +3,7 @@
 import {
   DEFAULT_PREFERENCE,
   budgetAlertLevel,
+  morningBriefingText,
   withinReminderLead,
 } from "@/lib/finance/notification-rules";
 
@@ -335,14 +336,9 @@ export async function notifyPaymentConfirmed(db: any, companyId: string, periodE
   }
 }
 
-/** Resumo diário (só para quem ligou nas preferências): gastos de hoje e contas dos próximos 3 dias. */
+/** Resumo das 20h: gastos de hoje e contas dos próximos 3 dias (Central, push e WhatsApp). */
 export async function sendDailySummary(db: any, companyId: string, userId: string) {
-  const { data: pref } = await db
-    .from("notification_preference")
-    .select("daily_summary")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!pref?.daily_summary) return 0;
+  // Enviado a todos às 20h (São Paulo): quanto foi gasto no dia.
   const today = saoPauloDate();
   const [{ data: spent }, { data: bills }] = await Promise.all([
     db
@@ -412,4 +408,47 @@ export async function sendMonthlyReport(db: any, companyId: string, userId: stri
     await sendCentralDocument(phone, bytesToBase64(bytes), `MIAnota-relatorio-${month}.pdf`, reportCaption(monthLabel(month), summary));
   }
   return created;
+}
+
+/** Aviso das 10h: contas a pagar e compromissos do dia (Central, push e WhatsApp). Uma vez por dia. */
+export async function sendMorningBriefing(db: any, companyId: string, userId: string) {
+  const today = saoPauloDate();
+  const [bills, appts] = await Promise.all([
+    db
+      .from("fin_lancamento")
+      .select("descricao,valor_cents,vencimento")
+      .eq("company_id", companyId)
+      .eq("tipo", "despesa")
+      .in("status", ["pendente", "atrasado"])
+      .gte("vencimento", addDays(today, -60))
+      .lte("vencimento", addDays(today, 3)),
+    db
+      .from("fin_compromisso")
+      .select("titulo,hora")
+      .eq("company_id", companyId)
+      .eq("status", "agendado")
+      .eq("data", today)
+      .order("hora", { ascending: true }),
+  ]);
+  if (bills.error) throw new Error(bills.error.message);
+  if (appts.error) throw new Error(appts.error.message);
+  const rows = bills.data || [];
+  const body = morningBriefingText({
+    overdue: rows.filter((r: any) => r.vencimento < today).length,
+    dueToday: rows.filter((r: any) => r.vencimento === today).map((r: any) => ({ title: r.descricao, amountCents: Number(r.valor_cents || 0) })),
+    upcomingCount: rows.filter((r: any) => r.vencimento > today).length,
+    appointments: (appts.data || []).map((a: any) => ({ title: a.titulo, time: a.hora })),
+  });
+  return insertOnce(
+    db,
+    {
+      company_id: companyId,
+      recipient_user_id: userId,
+      type: "system.morning_briefing",
+      title: "Bom dia! Seu dia com a MIA",
+      body,
+      data: { route: "/app/planejamento" },
+    },
+    `morning:${today}`,
+  );
 }
