@@ -1,0 +1,1 @@
+- WhatsApp webhook URLs always use `officialOrigin()` and are re-applied each scheduled run by `healWhatsappWebhooks` — why: deliveries must never point at the preview.

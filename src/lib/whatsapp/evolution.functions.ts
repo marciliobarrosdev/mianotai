@@ -1,7 +1,7 @@
+import { officialOrigin } from "@/lib/common/public-url";
 /* eslint-disable @typescript-eslint/no-explicit-any, no-empty -- legacy provider payloads and best-effort fallbacks are intentionally untyped */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getRequest } from "@tanstack/react-start/server";
 
 function deriveInstanceName(companyId: string) {
   // Existing rows keep their saved instance_name; this neutral prefix is used only for new clones.
@@ -9,14 +9,9 @@ function deriveInstanceName(companyId: string) {
 }
 
 function buildWebhookUrl(token?: string | null) {
-  try {
-    const req = getRequest();
-    const url = new URL(req.url);
-    const tokenQuery = token ? `?t=${encodeURIComponent(token)}` : "";
-    return `${url.protocol}//${url.host}/api/public/whatsapp-webhook${tokenQuery}`;
-  } catch {
-    return "";
-  }
+  // Sempre o domínio oficial: a pré-visualização não recebe as mensagens do WhatsApp.
+  const tokenQuery = token ? `?t=${encodeURIComponent(token)}` : "";
+  return `${officialOrigin()}/api/public/whatsapp-webhook${tokenQuery}`;
 }
 
 function validateCompanyScope(data: { companyId?: string }) {

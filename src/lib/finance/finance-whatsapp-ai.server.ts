@@ -30,7 +30,7 @@ REGRAS:
 - conta/boleto/vai vencer/tenho que pagar/me lembre = create_bill pendente.
 - todo mês/semana/ano = create_recurring.
 - pedido de saldo/resumo/quanto gastei = query_summary.
-- agendar/marcar compromisso, consulta, reunião, evento (sem valor a pagar) = create_appointment com summary, date (YYYY-MM-DD) e time (HH:MM, se dita). Não pede valor nem forma de pagamento.
+- agendar/marcar/lembrar de compromisso, consulta, reunião, visita, ligação, enviar mensagem para cliente, entrega ou outro evento (sem valor a pagar) = create_appointment com summary curto (ex.: "Reunião com cliente", "Enviar mensagem para João"), date (YYYY-MM-DD) e time (HH:MM, se dita). Não pede valor nem forma de pagamento.
 - Em imagem, leia estabelecimento, total e data quando estiverem legíveis. Se não estiver seguro, deixe null.
 - categoryId/accountId só podem vir do CONTEXTO REAL.
 - paymentMethod é obrigatório em gastos, receitas, contas e recorrências: use somente pix, cartao (cartão de crédito), dinheiro, transferencia, boleto, salario ou outro. Preencha apenas se a pessoa disser ou o comprovante mostrar; nunca invente — deixe null para a MIA perguntar.

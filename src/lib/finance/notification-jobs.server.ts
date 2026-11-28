@@ -410,7 +410,7 @@ export async function sendMonthlyReport(db: any, companyId: string, userId: stri
   return created;
 }
 
-/** Aviso das 10h: contas a pagar e compromissos do dia (Central, push e WhatsApp). Uma vez por dia. */
+/** Aviso das 8h: contas a pagar e compromissos do dia (Central, push e WhatsApp). Uma vez por dia. */
 export async function sendMorningBriefing(db: any, companyId: string, userId: string) {
   const today = saoPauloDate();
   const [bills, appts] = await Promise.all([

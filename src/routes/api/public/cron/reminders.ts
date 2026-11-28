@@ -23,6 +23,9 @@ export const Route = createFileRoute("/api/public/cron/reminders")({
                     (await jobs.runAllForUser(db, c, u)) + (await jobs.sendMorningBriefing(db, c, u))
                 : jobs.runAllForUser;
         const db = supabaseAdmin as any;
+        // Garante que o WhatsApp continua entregando no domínio oficial (não lança).
+        const { healWhatsappWebhooks } = await import("@/lib/whatsapp/webhook-heal.server");
+        await healWhatsappWebhooks(db).catch(() => undefined);
         const { data: members, error } = await db
           .from("company_user")
           .select("company_id,user_id")

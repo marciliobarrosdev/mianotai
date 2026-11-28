@@ -1,6 +1,6 @@
+import { officialOrigin } from "@/lib/common/public-url";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   describeIntegration,
@@ -20,12 +20,9 @@ import {
 export const SUPPORT_PAGE = 30;
 export const SUPPORT_MESSAGES_PAGE = 100;
 
+// Webhooks sempre no domínio oficial, mesmo quando o Master conecta pela pré-visualização.
 function currentOrigin() {
-  const request = getRequest();
-  const url = new URL(request.url);
-  const protocol = request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
-  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
-  return `${protocol}://${host}`;
+  return officialOrigin();
 }
 
 export const getMasterWhatsappOverview = createServerFn({ method: "GET" })
@@ -139,6 +136,13 @@ export const checkSupportWhatsapp = createServerFn({ method: "POST" })
       const { evoFetchNumberFromInstance, evoGetQr, evoState } = await import("@/lib/whatsapp/evolution.server");
       const result = await evoState(channel.instance_name);
       const connected = result.instance?.state === "open";
+      if (connected && channel.webhook_token) {
+        const { evoSetWebhook } = await import("@/lib/whatsapp/evolution.server");
+        await evoSetWebhook(
+          channel.instance_name,
+          `${currentOrigin()}/api/public/support-whatsapp-webhook?t=${encodeURIComponent(channel.webhook_token)}`,
+        ).catch((e) => console.warn("[support.setWebhook]", e instanceof Error ? e.message : e));
+      }
       const phone = connected ? await evoFetchNumberFromInstance(channel.instance_name) : null;
       const qr = connected
         ? { qrBase64: null, pairingCode: null }

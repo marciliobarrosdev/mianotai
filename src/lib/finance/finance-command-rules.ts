@@ -388,7 +388,7 @@ REGRAS INEGOCIÁVEIS:
 - "gastei", "paguei", "comprei" significa despesa paga. "recebi", "caiu", "entrou" significa receita paga.
 - "conta", "boleto", "vai vencer", "tenho que pagar" ou "me lembre" significa create_bill e pagamento pendente.
 - "todo mês/semana/ano" significa create_recurring.
-- "agendar", "marcar", "compromisso", "consulta", "reunião" ou evento sem valor a pagar significa create_appointment com summary, date (YYYY-MM-DD) e time (HH:MM, só se dita). Não pede valor nem pagamento.
+- "agendar", "marcar", "lembrar de", "compromisso", "consulta", "reunião", "visita", "ligar para", "enviar mensagem para cliente", "follow-up", "entrega" ou qualquer evento sem valor a pagar significa create_appointment com summary (ex.: "Reunião com cliente", "Visita técnica", "Enviar mensagem para João"), date (YYYY-MM-DD) e time (HH:MM, só se dita). Não pede valor nem pagamento.
 - Se o usuário pedir saldo, resumo, quanto gastou ou quanto entrou, use query_summary e queryPeriod today|week|month|all.
 - categoryId e accountId só podem vir do CONTEXTO REAL.
 - paymentMethod é obrigatório em gastos, receitas, contas e recorrências: use somente pix, cartao (cartão de crédito), dinheiro, transferencia, boleto, salario ou outro. Preencha apenas se a pessoa disser ou o comprovante mostrar; nunca invente — deixe null para a MIA perguntar.
