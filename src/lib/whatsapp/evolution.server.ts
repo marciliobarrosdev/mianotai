@@ -203,6 +203,16 @@ export async function evoSetWebhook(instanceName: string, webhookUrl: string) {
   });
 }
 
+/** Últimas mensagens guardadas pelo servidor do WhatsApp (somente leitura). */
+export async function evoFindRecentMessages(instanceName: string, limit = 40): Promise<any[]> {
+  const data: any = await evo(`/chat/findMessages/${encodeURIComponent(instanceName)}`, {
+    method: "POST",
+    json: { where: {}, limit: Math.max(1, Math.min(100, limit)), page: 1 },
+  });
+  const records = data?.messages?.records ?? (Array.isArray(data) ? data : []);
+  return Array.isArray(records) ? records : [];
+}
+
 export async function evoSendText(instanceName: string, number: string, text: string) {
   return evo(`/message/sendText/${encodeURIComponent(instanceName)}`, {
     method: "POST",

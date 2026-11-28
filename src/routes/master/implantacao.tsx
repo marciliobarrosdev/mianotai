@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { OFFICIAL_ORIGIN } from "@/lib/common/public-url";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, Circle, Copy, ExternalLink, Palette, Sparkles } from "lucide-react";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/master/implantacao")({
   component: BrandPage,
 });
 
-const SITE_URL = "https://mianota.lovable.app";
+const SITE_URL = OFFICIAL_ORIGIN;
 
 const WHERE = [
   { place: "Site e página de planos", to: "/" },

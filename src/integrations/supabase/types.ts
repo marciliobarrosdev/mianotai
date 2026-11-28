@@ -3923,7 +3923,9 @@ export type Database = {
           id: boolean
           instance_name: string | null
           last_error: string | null
+          last_poll_at: string | null
           last_sync_at: string | null
+          last_webhook_at: string | null
           meta_template_body: string | null
           meta_template_checked_at: string | null
           meta_template_has_button: boolean
@@ -3931,6 +3933,7 @@ export type Database = {
           meta_template_name: string | null
           meta_template_status: string | null
           phone_e164: string | null
+          poll_floor_at: string
           provider: string
           status: string
           switched_at: string | null
@@ -3946,7 +3949,9 @@ export type Database = {
           id?: boolean
           instance_name?: string | null
           last_error?: string | null
+          last_poll_at?: string | null
           last_sync_at?: string | null
+          last_webhook_at?: string | null
           meta_template_body?: string | null
           meta_template_checked_at?: string | null
           meta_template_has_button?: boolean
@@ -3954,6 +3959,7 @@ export type Database = {
           meta_template_name?: string | null
           meta_template_status?: string | null
           phone_e164?: string | null
+          poll_floor_at?: string
           provider?: string
           status?: string
           switched_at?: string | null
@@ -3969,7 +3975,9 @@ export type Database = {
           id?: boolean
           instance_name?: string | null
           last_error?: string | null
+          last_poll_at?: string | null
           last_sync_at?: string | null
+          last_webhook_at?: string | null
           meta_template_body?: string | null
           meta_template_checked_at?: string | null
           meta_template_has_button?: boolean
@@ -3977,6 +3985,7 @@ export type Database = {
           meta_template_name?: string | null
           meta_template_status?: string | null
           phone_e164?: string | null
+          poll_floor_at?: string
           provider?: string
           status?: string
           switched_at?: string | null

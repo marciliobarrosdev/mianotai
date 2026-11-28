@@ -1,3 +1,4 @@
+import { OFFICIAL_ORIGIN } from "@/lib/common/public-url";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Seleção do provedor de IA: Lovable AI (padrão) ou BYOK OpenAI/Anthropic/OpenRouter/Gemini,
 // um único ativo por vez. A chave nunca sai do servidor.
@@ -196,7 +197,7 @@ export async function openRouterChat(key: string, model: string, messages: ChatM
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://mianota.lovable.app",
+      "HTTP-Referer": OFFICIAL_ORIGIN,
       "X-Title": "MIAnota",
     },
     body: JSON.stringify({ model, messages, max_tokens: 4000 }),

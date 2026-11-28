@@ -1,14 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { officialOrigin } from "@/lib/common/public-url";
+import { webhookOrigin } from "@/lib/common/public-url";
 
 /**
  * Reaplica os endereços de recebimento do WhatsApp (canal central e números dos assinantes)
- * no domínio oficial. Idempotente e nunca lança: roda nas rotinas agendadas.
+ * no endereço permanente do app publicado. Idempotente e nunca lança: roda nas rotinas agendadas.
  */
 export async function healWhatsappWebhooks(db: any): Promise<{ fixed: number; failed: number }> {
   let fixed = 0;
   let failed = 0;
-  const origin = officialOrigin();
+  const origin = webhookOrigin();
   const { evoSetWebhook } = await import("@/lib/whatsapp/evolution.server");
   try {
     const { data: channel } = await db

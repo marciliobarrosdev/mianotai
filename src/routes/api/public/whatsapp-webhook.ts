@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
+import { resolveEvolutionSender } from "@/lib/whatsapp/evolution-inbound-rules";
 
 export const Route = createFileRoute("/api/public/whatsapp-webhook")({
   server: {
@@ -17,10 +18,10 @@ export const Route = createFileRoute("/api/public/whatsapp-webhook")({
 
           const data = payload?.data ?? payload;
           const key = data?.key ?? {};
-          const remoteJid = String(key.remoteJid || "");
-          if (!remoteJid || remoteJid.endsWith("@g.us") || key.fromMe) return ok("ignored_sender");
-          const phone = remoteJid.split("@")[0].replace(/\D/g, "");
-          if (!phone) return ok("invalid_sender");
+          // Telefone real do remetente, inclusive no formato novo "@lid" do WhatsApp.
+          const sender = resolveEvolutionSender(key);
+          if (!sender.ok) return ok(`ignored_sender:${sender.reason}`);
+          const phone = sender.phone;
           const messageId = typeof key.id === "string" && key.id.trim() ? key.id.trim() : null;
           const pushName = String(data?.pushName || "").trim() || null;
           const message = data?.message ?? {};

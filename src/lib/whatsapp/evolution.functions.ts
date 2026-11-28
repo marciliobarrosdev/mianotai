@@ -1,4 +1,4 @@
-import { officialOrigin } from "@/lib/common/public-url";
+import { webhookOrigin } from "@/lib/common/public-url";
 /* eslint-disable @typescript-eslint/no-explicit-any, no-empty -- legacy provider payloads and best-effort fallbacks are intentionally untyped */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -9,9 +9,9 @@ function deriveInstanceName(companyId: string) {
 }
 
 function buildWebhookUrl(token?: string | null) {
-  // Sempre o domínio oficial: a pré-visualização não recebe as mensagens do WhatsApp.
+  // Endereço permanente do app publicado: nunca a pré-visualização, sem redirecionamento.
   const tokenQuery = token ? `?t=${encodeURIComponent(token)}` : "";
-  return `${officialOrigin()}/api/public/whatsapp-webhook${tokenQuery}`;
+  return `${webhookOrigin()}/api/public/whatsapp-webhook${tokenQuery}`;
 }
 
 function validateCompanyScope(data: { companyId?: string }) {

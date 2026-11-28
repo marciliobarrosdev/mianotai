@@ -81,6 +81,7 @@ import { Route as AppOrdensOrderIdRouteImport } from './routes/app/ordens.$order
 import { Route as ApiPublicBillingInfinitepayRouteImport } from './routes/api/public/billing/infinitepay'
 import { Route as ApiPublicBillingWebhookRouteImport } from './routes/api/public/billing/webhook'
 import { Route as ApiPublicCronRemindersRouteImport } from './routes/api/public/cron/reminders'
+import { Route as ApiPublicCronWhatsappPollRouteImport } from './routes/api/public/cron/whatsapp-poll'
 import { Route as ApiPublicEmailResendRouteImport } from './routes/api/public/email/resend'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push/dispatch'
 
@@ -448,6 +449,12 @@ const ApiPublicCronRemindersRoute = ApiPublicCronRemindersRouteImport.update({
   path: '/api/public/cron/reminders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronWhatsappPollRoute =
+  ApiPublicCronWhatsappPollRouteImport.update({
+    id: '/api/public/cron/whatsapp-poll',
+    path: '/api/public/cron/whatsapp-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicEmailResendRoute = ApiPublicEmailResendRouteImport.update({
   id: '/api/public/email/resend',
   path: '/api/public/email/resend',
@@ -532,6 +539,7 @@ export interface FileRoutesByFullPath {
   '/api/public/billing/infinitepay': typeof ApiPublicBillingInfinitepayRoute
   '/api/public/billing/webhook': typeof ApiPublicBillingWebhookRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
+  '/api/public/cron/whatsapp-poll': typeof ApiPublicCronWhatsappPollRoute
   '/api/public/email/resend': typeof ApiPublicEmailResendRoute
   '/api/public/push/dispatch': typeof ApiPublicPushDispatchRoute
 }
@@ -606,6 +614,7 @@ export interface FileRoutesByTo {
   '/api/public/billing/infinitepay': typeof ApiPublicBillingInfinitepayRoute
   '/api/public/billing/webhook': typeof ApiPublicBillingWebhookRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
+  '/api/public/cron/whatsapp-poll': typeof ApiPublicCronWhatsappPollRoute
   '/api/public/email/resend': typeof ApiPublicEmailResendRoute
   '/api/public/push/dispatch': typeof ApiPublicPushDispatchRoute
 }
@@ -683,6 +692,7 @@ export interface FileRoutesById {
   '/api/public/billing/infinitepay': typeof ApiPublicBillingInfinitepayRoute
   '/api/public/billing/webhook': typeof ApiPublicBillingWebhookRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
+  '/api/public/cron/whatsapp-poll': typeof ApiPublicCronWhatsappPollRoute
   '/api/public/email/resend': typeof ApiPublicEmailResendRoute
   '/api/public/push/dispatch': typeof ApiPublicPushDispatchRoute
 }
@@ -761,6 +771,7 @@ export interface FileRouteTypes {
     | '/api/public/billing/infinitepay'
     | '/api/public/billing/webhook'
     | '/api/public/cron/reminders'
+    | '/api/public/cron/whatsapp-poll'
     | '/api/public/email/resend'
     | '/api/public/push/dispatch'
   fileRoutesByTo: FileRoutesByTo
@@ -835,6 +846,7 @@ export interface FileRouteTypes {
     | '/api/public/billing/infinitepay'
     | '/api/public/billing/webhook'
     | '/api/public/cron/reminders'
+    | '/api/public/cron/whatsapp-poll'
     | '/api/public/email/resend'
     | '/api/public/push/dispatch'
   id:
@@ -911,6 +923,7 @@ export interface FileRouteTypes {
     | '/api/public/billing/infinitepay'
     | '/api/public/billing/webhook'
     | '/api/public/cron/reminders'
+    | '/api/public/cron/whatsapp-poll'
     | '/api/public/email/resend'
     | '/api/public/push/dispatch'
   fileRoutesById: FileRoutesById
@@ -937,6 +950,7 @@ export interface RootRouteChildren {
   ApiPublicBillingInfinitepayRoute: typeof ApiPublicBillingInfinitepayRoute
   ApiPublicBillingWebhookRoute: typeof ApiPublicBillingWebhookRoute
   ApiPublicCronRemindersRoute: typeof ApiPublicCronRemindersRoute
+  ApiPublicCronWhatsappPollRoute: typeof ApiPublicCronWhatsappPollRoute
   ApiPublicEmailResendRoute: typeof ApiPublicEmailResendRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
 }
@@ -1447,6 +1461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/whatsapp-poll': {
+      id: '/api/public/cron/whatsapp-poll'
+      path: '/api/public/cron/whatsapp-poll'
+      fullPath: '/api/public/cron/whatsapp-poll'
+      preLoaderRoute: typeof ApiPublicCronWhatsappPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/email/resend': {
       id: '/api/public/email/resend'
       path: '/api/public/email/resend'
@@ -1615,6 +1636,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBillingInfinitepayRoute: ApiPublicBillingInfinitepayRoute,
   ApiPublicBillingWebhookRoute: ApiPublicBillingWebhookRoute,
   ApiPublicCronRemindersRoute: ApiPublicCronRemindersRoute,
+  ApiPublicCronWhatsappPollRoute: ApiPublicCronWhatsappPollRoute,
   ApiPublicEmailResendRoute: ApiPublicEmailResendRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
 }

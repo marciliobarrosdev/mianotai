@@ -29,6 +29,7 @@ import {
   checkSupportWhatsapp,
   disconnectSupportWhatsapp,
   getMasterWhatsappOverview,
+  pollSupportWhatsappNow,
   saveMetaSupportWhatsapp,
   startSupportQr,
 } from "@/lib/whatsapp/master-whatsapp.functions";
@@ -42,9 +43,10 @@ export function MasterWhatsappPage({ initialMode }: { initialMode: Mode }) {
   const check = useServerFn(checkSupportWhatsapp);
   const disconnect = useServerFn(disconnectSupportWhatsapp);
   const saveMeta = useServerFn(saveMetaSupportWhatsapp);
+  const pollNow = useServerFn(pollSupportWhatsappNow);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [busy, setBusy] = useState<null | "qr" | "check" | "disconnect" | "meta">(null);
+  const [busy, setBusy] = useState<null | "qr" | "check" | "disconnect" | "meta" | "poll">(null);
   const [qr, setQr] = useState<string | null>(null);
   const [pairingCode, setPairingCode] = useState<string | null>(null);
   const [meta, setMeta] = useState({
@@ -101,6 +103,23 @@ export function MasterWhatsappPage({ initialMode }: { initialMode: Mode }) {
         else toast.info("Ainda aguardando a conexão");
       }
       await refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function runPoll() {
+    if (busy) return;
+    setBusy("poll");
+    try {
+      const result = await pollNow();
+      if (result.skipped) toast.info("O canal QR Code não está ativo agora.");
+      else if (result.processed > 0)
+        toast.success(`${result.processed} mensagem(ns) entregue(s) à MIA`);
+      else toast.info("Nenhuma mensagem pendente");
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível buscar as mensagens.");
     } finally {
       setBusy(null);
     }
@@ -179,8 +198,14 @@ export function MasterWhatsappPage({ initialMode }: { initialMode: Mode }) {
         <p className="text-sm text-muted-foreground">Próxima ação: {connected && overview.channel.provider === mode ? "acompanhar as conversas" : mode === "meta" ? "salvar e testar os dados e configurar o webhook" : !evolutionReady ? "salvar e testar o servidor abaixo" : "gerar o QR e ler com o celular"}.</p>
         <Button variant="outline" size="sm" onClick={runDisconnect} disabled={busy !== null}>Limpar instância / desconectar</Button>
         <Button variant="outline" size="sm" onClick={() => runCheck(true)} disabled={busy !== null}>Conferir conexão</Button>
+        {mode === "evolution" && (
+          <Button variant="outline" size="sm" onClick={runPoll} disabled={busy !== null}>
+            {busy === "poll" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+            Buscar mensagens agora
+          </Button>
+        )}
       </Card>
-      <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer font-semibold">Diagnóstico do canal</summary><p>Provedor: {overview.channel.provider} · Última sincronização: {overview.channel.lastSyncAt || "ainda não realizada"}</p><p>{overview.channel.lastError || "Nenhum erro de conexão registrado."}</p></details>
+      <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer font-semibold">Diagnóstico do canal</summary><p>Provedor: {overview.channel.provider} · Última sincronização: {overview.channel.lastSyncAt || "ainda não realizada"}</p><p>Última entrega direta do WhatsApp: {formatWhen(overview.channel.lastWebhookAt)} · Última busca de segurança: {formatWhen(overview.channel.lastPollAt)}</p><p>{overview.channel.lastError || "Nenhum erro de conexão registrado."}</p></details>
       {mode === "evolution" && <IntegrationCard provider="evolution" item={overview.evolution} onChange={() => void refresh()} />}
       {mode === "evolution" ? (
         <QrSetup
@@ -693,4 +718,9 @@ function configuredHint(item: Overview["meta"], field: string) {
   return saved?.configured
     ? `Salvo com final ${saved.last4 || "••••"} — deixe em branco para manter`
     : "Cole a credencial";
+}
+
+function formatWhen(value: string | null) {
+  if (!value) return "ainda não registrada";
+  return new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }

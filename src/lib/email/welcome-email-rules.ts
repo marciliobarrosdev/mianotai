@@ -1,3 +1,4 @@
+import { OFFICIAL_ORIGIN } from "@/lib/common/public-url";
 export function canSendWelcome(input: { eligible: boolean; claimedAt: string | null; sentAt: string | null }) {
   return input.eligible && !input.claimedAt && !input.sentAt;
 }
@@ -15,7 +16,7 @@ export function welcomeEmailContent(input: { name: string; planName: string; pay
   const theme = { background: "#f4f5f8", surface: "#ffffff", ink: "#202332", muted: "#646b7d", brand: "#7c3aed", line: "#e6e8ef", soft: "#f5f0ff" };
   const name = escapeHtml(input.name);
   const plan = escapeHtml(input.planName);
-  const accessUrl = "https://mianota.lovable.app/entrar";
+  const accessUrl = `${OFFICIAL_ORIGIN}/entrar`;
   const status = input.paymentPending
     ? "O acesso aos recursos será liberado após a confirmação do pagamento."
     : "Entre com seu e-mail e senha para acessar sua conta.";
@@ -33,7 +34,7 @@ export function welcomeEmailContent(input: { name: string; planName: string; pay
 <tr><td style="padding:0 32px 32px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${theme.brand}" style="border-radius:6px;"><a href="${accessUrl}" style="display:inline-block;padding:16px 26px;color:${theme.surface};font-size:15px;font-weight:700;text-decoration:none;">Acessar o MIAnota &rarr;</a></td></tr></table><p style="margin:16px 0 0;font-size:12px;line-height:20px;color:${theme.muted};">Use o e-mail e a senha do seu cadastro. Nunca compartilhe sua senha.</p></td></tr>
 <tr><td style="padding:26px 32px;border-top:1px solid ${theme.line};"><h2 style="margin:0 0 18px;font-size:18px;">Seu primeiro passo, sem complicação.</h2><p style="margin:0 0 12px;font-size:14px;line-height:23px;"><strong style="color:${theme.brand};">01</strong> &nbsp; Acesse sua conta e confira seu perfil.</p><p style="margin:0 0 12px;font-size:14px;line-height:23px;"><strong style="color:${theme.brand};">02</strong> &nbsp; Registre suas entradas e despesas.</p><p style="margin:0;font-size:14px;line-height:23px;"><strong style="color:${theme.brand};">03</strong> &nbsp; Converse com a MIA e acompanhe o seu mês.</p><p style="margin:18px 0 0;font-size:12px;line-height:20px;color:${theme.muted};">Recursos e limites seguem o plano contratado e a situação de acesso da sua conta.</p></td></tr>
 <tr><td style="padding:24px 32px;border-top:1px solid ${theme.line};"><p style="margin:0;font-size:14px;line-height:23px;">Até já,<br><strong>Equipe MIAnota &amp; MIA</strong></p></td></tr>
-</table><p style="max-width:540px;margin:22px 0 0;font-size:11px;line-height:19px;color:${theme.muted};">Você recebeu este e-mail porque concluiu um cadastro no MIAnota.<br>Se o botão não abrir, acesse <a href="${accessUrl}" style="color:${theme.brand};text-decoration:underline;">mianota.lovable.app/entrar</a>.</p>
+</table><p style="max-width:540px;margin:22px 0 0;font-size:11px;line-height:19px;color:${theme.muted};">Você recebeu este e-mail porque concluiu um cadastro no MIAnota.<br>Se o botão não abrir, acesse <a href="${accessUrl}" style="color:${theme.brand};text-decoration:underline;">${OFFICIAL_ORIGIN.replace("https://", "")}/entrar</a>.</p>
 </td></tr></table></body></html>`,
   };
 }

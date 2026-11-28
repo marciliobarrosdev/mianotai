@@ -1,3 +1,4 @@
+import { OFFICIAL_ORIGIN } from "@/lib/common/public-url";
 // Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) using only Web Crypto,
 // so it runs on the Worker runtime (the `web-push` npm lib needs Node crypto).
 
@@ -113,7 +114,7 @@ export async function sendWebPush(target: PushTarget, payload: unknown) {
   const publicKey = (process.env["VAPID_PUBLIC_KEY"] || "").trim();
   const privateKey = (process.env["VAPID_PRIVATE_KEY"] || "").trim();
   if (!publicKey || !privateKey) throw new Error("Chaves VAPID não configuradas.");
-  const subject = (process.env["VAPID_SUBJECT"] || "mailto:suporte@mianota.lovable.app").trim();
+  const subject = (process.env["VAPID_SUBJECT"] || OFFICIAL_ORIGIN).trim();
   const audience = new URL(target.endpoint).origin;
   const jwt = await vapidJwt(audience, subject, publicKey, privateKey);
   const body = await encryptPayload(enc.encode(JSON.stringify(payload)), target.p256dh, target.auth_secret);

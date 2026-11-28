@@ -1,4 +1,4 @@
-import { officialOrigin } from "@/lib/common/public-url";
+import { officialOrigin, webhookOrigin } from "@/lib/common/public-url";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -20,9 +20,15 @@ import {
 export const SUPPORT_PAGE = 30;
 export const SUPPORT_MESSAGES_PAGE = 100;
 
-// Webhooks sempre no domínio oficial, mesmo quando o Master conecta pela pré-visualização.
+// Endereço mostrado para configurar a Meta manualmente (domínio oficial).
 function currentOrigin() {
   return officialOrigin();
+}
+
+// Entregas do Evolution: endereço permanente do app publicado (sem redirecionamento),
+// mesmo quando o Master conecta pela pré-visualização.
+function evolutionWebhookUrl(token: string) {
+  return `${webhookOrigin()}/api/public/support-whatsapp-webhook?t=${encodeURIComponent(token)}`;
 }
 
 export const getMasterWhatsappOverview = createServerFn({ method: "GET" })
@@ -60,6 +66,8 @@ export const getMasterWhatsappOverview = createServerFn({ method: "GET" })
         status: channel.status as "disconnected" | "connecting" | "connected" | "error",
         phone: channel.phone_e164 as string | null,
         lastSyncAt: channel.last_sync_at as string | null,
+        lastWebhookAt: (channel.last_webhook_at ?? null) as string | null,
+        lastPollAt: (channel.last_poll_at ?? null) as string | null,
         lastError: channel.last_error as string | null,
       },
       evolution,
@@ -74,6 +82,15 @@ export const getMasterWhatsappOverview = createServerFn({ method: "GET" })
     };
   });
 
+/** Busca agora, no servidor do WhatsApp, mensagens que não chegaram e entrega à MIA. */
+export const pollSupportWhatsappNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertSuperAdmin(context.supabase);
+    const { pollSupportEvolution } = await import("@/lib/whatsapp/support-poll.server");
+    return pollSupportEvolution({ budgetMs: 45_000, maxMessages: 10 });
+  });
+
 export const startSupportQr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -86,7 +103,7 @@ export const startSupportQr = createServerFn({ method: "POST" })
     const instanceName =
       String(channel.instance_name || "").trim() ||
       `marcia-support-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
-    const webhookUrl = `${currentOrigin()}/api/public/support-whatsapp-webhook?t=${encodeURIComponent(channel.webhook_token)}`;
+    const webhookUrl = evolutionWebhookUrl(channel.webhook_token);
     try {
       let state = "";
       if (channel.instance_name) {
@@ -140,7 +157,7 @@ export const checkSupportWhatsapp = createServerFn({ method: "POST" })
         const { evoSetWebhook } = await import("@/lib/whatsapp/evolution.server");
         await evoSetWebhook(
           channel.instance_name,
-          `${currentOrigin()}/api/public/support-whatsapp-webhook?t=${encodeURIComponent(channel.webhook_token)}`,
+          evolutionWebhookUrl(channel.webhook_token),
         ).catch((e) => console.warn("[support.setWebhook]", e instanceof Error ? e.message : e));
       }
       const phone = connected ? await evoFetchNumberFromInstance(channel.instance_name) : null;

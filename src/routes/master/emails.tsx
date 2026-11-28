@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { WEBHOOK_ORIGIN } from "@/lib/common/public-url";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,7 +20,8 @@ export const Route = createFileRoute("/master/emails")({
   component: EmailsPage,
 });
 
-const WEBHOOK_URL = "https://mianota.lovable.app/api/public/email/resend";
+// Endereço permanente do app publicado (não muda com renomeação ou domínio).
+const WEBHOOK_URL = `${WEBHOOK_ORIGIN}/api/public/email/resend`;
 
 function EmailsPage() {
   const qc = useQueryClient();

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
+import { receiptMime } from "@/lib/whatsapp/evolution-inbound-rules";
 
 export const Route = createFileRoute("/api/public/support-whatsapp-webhook")({
   server: {
@@ -92,6 +93,7 @@ export const Route = createFileRoute("/api/public/support-whatsapp-webhook")({
                     providerMessageId: String(message?.id || "") || null,
                     payload: message,
                   });
+                  if (monitored.duplicate) continue; // reenvio da Meta: já respondida
                   const { processCentralFinanceWhatsapp } =
                     await import("@/lib/whatsapp/central-finance-whatsapp.server");
                   await processCentralFinanceWhatsapp({
@@ -139,6 +141,10 @@ export const Route = createFileRoute("/api/public/support-whatsapp-webhook")({
           if (!(await secureCompare(String(channel.webhook_token), receivedToken))) {
             return new Response("invalid webhook", { status: 401 });
           }
+          // Entrega direta autenticada: registra a hora para o diagnóstico do Master.
+          await updateSupportChannel({ last_webhook_at: new Date().toISOString() }).catch(
+            () => undefined,
+          );
           const event = String(payload?.event || "")
             .toUpperCase()
             .replace(".", "_");
@@ -158,73 +164,9 @@ export const Route = createFileRoute("/api/public/support-whatsapp-webhook")({
           if (!shouldProcessInbound(channel.active_provider, "evolution")) {
             return new Response("inactive channel", { status: 200 });
           }
-          const data = payload?.data ?? payload;
-          const key = data?.key ?? {};
-          const remoteJid = String(key.remoteJid || "");
-          if (!remoteJid || remoteJid.endsWith("@g.us") || key.fromMe) {
-            return new Response("ignored", { status: 200 });
-          }
-          const phone = digits(remoteJid.split("@")[0]);
-          const message = data?.message ?? {};
-          const type = evolutionType(message);
-          let body = evolutionBody(message, type);
-          if (type === "audio" && channel.instance_name && phone) {
-            try {
-              const { evoGetMediaBase64 } = await import("@/lib/whatsapp/evolution.server");
-              const media = await evoGetMediaBase64(String(channel.instance_name), data);
-              const { transcribeAudioBase64 } = await import("@/lib/ai/audio-transcribe.server");
-              const text = await transcribeAudioBase64(media.base64, media.mimetype || message?.audioMessage?.mimetype || null);
-              if (text) body = text;
-            } catch (error) {
-              console.error("[support-whatsapp.audio]", error instanceof Error ? error.message : error);
-            }
-          }
-          if (phone && body) {
-            let imageDataUrl: string | null = null;
-            if ((type === "image" || type === "document") && channel.instance_name) {
-              const { evoGetMediaBase64 } = await import("@/lib/whatsapp/evolution.server");
-              const media = await evoGetMediaBase64(String(channel.instance_name), data).catch(
-                (error) => {
-                  console.error("[support-whatsapp.media]", error instanceof Error ? error.message : error);
-                  return null;
-                },
-              );
-              if (media?.base64) {
-                const declared = String(
-                  media.mimetype || message?.documentMessage?.mimetype || message?.imageMessage?.mimetype || "",
-                ).split(";")[0].trim();
-                const mime = receiptMime(declared, type);
-                if (mime) imageDataUrl = `data:${mime};base64,${media.base64}`;
-              }
-            }
-            const { processCentralFinanceWhatsapp } =
-              await import("@/lib/whatsapp/central-finance-whatsapp.server");
-            const { evoSendText } = await import("@/lib/whatsapp/evolution.server");
-            const monitored = await persistSupportInbound({
-              phone,
-              contactName: String(data?.pushName || "") || null,
-              body,
-              messageType: type,
-              providerMessageId: String(key?.id || "") || null,
-              payload: data,
-            });
-            await processCentralFinanceWhatsapp({
-              phone,
-              displayName: String(data?.pushName || "") || null,
-              message: body,
-              messageType: type,
-              providerMessageId: String(key?.id || "") || null,
-              imageDataUrl,
-              sendText: async (reply) => {
-                const sent: any = await evoSendText(String(channel.instance_name), phone, reply);
-                await persistSupportOutbound({
-                  conversationId: monitored.conversationId,
-                  body: reply,
-                  providerMessageId: String(sent?.key?.id || sent?.messageId || "") || null,
-                });
-              },
-            });
-          }
+          const { processSupportEvolutionMessage } =
+            await import("@/lib/whatsapp/support-evolution-inbound.server");
+          await processSupportEvolutionMessage(channel, payload?.data ?? payload);
           await runOnboardingRecovery();
           return new Response("ok", { status: 200 });
         } catch (error) {
@@ -263,39 +205,4 @@ function metaBody(message: any, type: string) {
       message?.interactive?.button_reply?.title || message?.interactive?.list_reply?.title || "Botão respondido",
     ).trim();
   return `Mensagem recebida (${type})`;
-}
-
-function evolutionType(message: any) {
-  if (message?.imageMessage) return "image";
-  if (message?.audioMessage) return "audio";
-  if (message?.documentMessage) return "document";
-  if (message?.videoMessage) return "video";
-  return "text";
-}
-
-function evolutionBody(message: any, type: string) {
-  return String(
-    message?.conversation ||
-      message?.extendedTextMessage?.text ||
-      message?.imageMessage?.caption ||
-      message?.documentMessage?.caption ||
-      (type === "image"
-        ? "Imagem recebida"
-        : type === "audio"
-          ? "Áudio recebido"
-          : type === "document"
-            ? "Documento recebido"
-            : type === "video"
-              ? "Vídeo recebido"
-              : ""),
-  ).trim();
-}
-
-// Só imagens e PDFs seguem para a IA ler o comprovante.
-function receiptMime(declared: string, type: string) {
-  const mime = declared.toLowerCase();
-  if (mime === "application/pdf") return mime;
-  if (/^image\/(jpeg|jpg|png|webp|gif)$/.test(mime)) return mime === "image/jpg" ? "image/jpeg" : mime;
-  if (type === "image") return "image/jpeg";
-  return null;
 }
