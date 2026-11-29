@@ -1,7 +1,7 @@
 # MIAnota
 
 > "Sua assistente financeira na palma da mão." · Assistente: **MIA**
-> Site: https://mianota.lovable.app
+> Site: https://mianota.zapyertech.com
 
 Assistente financeira pessoal com inteligência artificial. O assinante registra e consulta a vida financeira por voz, texto, foto ou WhatsApp; a MIA entende o contexto, pergunta apenas o que faltar e pede confirmação antes de salvar.
 

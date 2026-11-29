@@ -24,6 +24,10 @@ export async function pollSupportEvolution(options: { budgetMs: number; maxMessa
     return { checked: 0, processed: 0, pending: 0, skipped: "channel_inactive" as string | null };
   }
 
+  // Mantém a entrega direta no endereço certo (reaplica só se o servidor estiver com outro).
+  const { ensureSupportWebhook } = await import("@/lib/whatsapp/webhook-heal.server");
+  await ensureSupportWebhook(channel);
+
   const { evoFindRecentMessages } = await import("@/lib/whatsapp/evolution.server");
   const records = await evoFindRecentMessages(String(channel.instance_name), 40);
   const floorMs = channel.poll_floor_at ? new Date(channel.poll_floor_at).getTime() : startedAt;

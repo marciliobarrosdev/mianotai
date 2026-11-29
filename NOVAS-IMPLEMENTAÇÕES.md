@@ -1,7 +1,7 @@
 # MIAnota — Registro de Novas Implementações
 
 > "Sua assistente financeira na palma da mão." · Assistente: **MIA**
-> Atualizado em 10/11/2026. Site: https://mianota.lovable.app
+> Atualizado em 10/11/2026. Site: https://mianota.zapyertech.com
 
 ---
 
@@ -287,3 +287,13 @@ Também corrigido: no celular, "voltar" na conversa não reabre mais sozinha a p
 - Testes permanentes em `tests/finance-whatsapp-rules.test.ts`.
 - Tela WhatsApp do assinante conferida no computador e no celular, claro e escuro. Corrigido no tema escuro: o topo da tela ficava branco com o título quase invisível, o aviso "Dados separados por conta" ficava cinza e o item "Falar com MIA" do menu clareava.
 - **Achado (não alterado):** responder só com o número da lista de formas de pagamento (ex.: "1") não é aceito; a MIA repete a pergunta. Responder com o nome (PIX, cartão…) funciona. Decisão do responsável: manter assim (só pelo nome).
+
+---
+
+## WhatsApp da MIA: entrega e vínculo corrigidos (28/11/2026)
+
+- **Causa:** o servidor do WhatsApp recebia as mensagens ("VINCULAR …", gastos, receitas, compromissos) mas não as repassava ao MIAnota desde 25/11; o endereço antigo `mianota.lovable.app` deixou de existir após a mudança de espaço de trabalho.
+- **Endereço de entrega:** o WhatsApp (número central e números dos assinantes), as notificações push e os avisos do Resend usam o endereço permanente do app publicado (`webhookOrigin()`), que não muda com renomeação nem domínio e não redireciona. Links para pessoas usam `https://mianota.zapyertech.com`.
+- **Formato "@lid":** o telefone real do remetente vem de `remoteJidAlt`/`senderPn` (`resolveEvolutionSender`), evitando vínculo com número errado.
+- **Busca de segurança:** a cada minuto (`/api/public/cron/whatsapp-poll`) o sistema confere o endereço de entrega e busca no servidor do WhatsApp mensagens recebidas nos últimos 30 minutos que ainda não foram gravadas, entregando à MIA sem duplicar. No Master → WhatsApp QR Code: botão "Buscar mensagens agora" e, em "Diagnóstico do canal", a hora da última entrega direta e da última busca.
+- **Testes:** `tests/evolution-inbound-rules.test.ts`, `tests/public-url.test.ts`.

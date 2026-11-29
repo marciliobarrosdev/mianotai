@@ -188,6 +188,12 @@ export async function evoState(
   return evo(`/instance/connectionState/${encodeURIComponent(instanceName)}`, { method: "GET" });
 }
 
+/** Endereço de entrega configurado hoje na instância (somente leitura). */
+export async function evoFindWebhookUrl(instanceName: string): Promise<string | null> {
+  const data: any = await evo(`/webhook/find/${encodeURIComponent(instanceName)}`, { method: "GET" });
+  return data?.enabled === false ? null : String(data?.url || "") || null;
+}
+
 export async function evoSetWebhook(instanceName: string, webhookUrl: string) {
   return evo(`/webhook/set/${encodeURIComponent(instanceName)}`, {
     method: "POST",

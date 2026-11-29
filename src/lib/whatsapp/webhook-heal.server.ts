@@ -51,3 +51,25 @@ export async function healWhatsappWebhooks(db: any): Promise<{ fixed: number; fa
   }
   return { fixed, failed };
 }
+
+/**
+ * Versão leve para a rotina de cada minuto: só reaplica o endereço do número central
+ * quando o servidor do WhatsApp estiver com outro. Nunca lança.
+ */
+export async function ensureSupportWebhook(channel: {
+  provider?: string | null;
+  instance_name?: string | null;
+  webhook_token?: string | null;
+}): Promise<boolean> {
+  if (channel.provider !== "evolution" || !channel.instance_name || !channel.webhook_token) return false;
+  try {
+    const expected = `${webhookOrigin()}/api/public/support-whatsapp-webhook?t=${encodeURIComponent(channel.webhook_token)}`;
+    const { evoFindWebhookUrl, evoSetWebhook } = await import("@/lib/whatsapp/evolution.server");
+    if ((await evoFindWebhookUrl(channel.instance_name)) === expected) return false;
+    await evoSetWebhook(channel.instance_name, expected);
+    return true;
+  } catch (error) {
+    console.warn("[whatsapp.heal.ensure]", error instanceof Error ? error.message : error);
+    return false;
+  }
+}
