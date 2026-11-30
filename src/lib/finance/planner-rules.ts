@@ -1,10 +1,12 @@
 import type { FinancePlannerItem } from "@/lib/finance/finance-dashboard.functions";
 import { financeDayStatus } from "@/lib/finance/finance-period";
 
-export type PlannerFilter = "todos" | "receita" | "despesa" | "pendente" | "vencido";
+export type PlannerFilter = "todos" | "receita" | "despesa" | "pendente" | "vencido" | "compromissos";
 
 export function filterPlannerItems(items: FinancePlannerItem[], filter: PlannerFilter, today: string) {
   if (filter === "todos") return items;
+  // "Compromissos" mostra só a agenda: nenhuma conta.
+  if (filter === "compromissos") return [];
   if (filter === "receita" || filter === "despesa") return items.filter((i) => i.type === filter);
   if (filter === "vencido") return items.filter((i) => financeDayStatus(i, today) === "vencido");
   return items.filter((i) => i.status !== "pago" && financeDayStatus(i, today) !== "vencido");
@@ -35,7 +37,11 @@ export function dailyProjection(monthItems: FinancePlannerItem[]) {
 const esc = (s: string) => s.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
 
 /** Gera um arquivo .ics com as contas pendentes (eventos de dia inteiro). */
-export function toIcs(items: FinancePlannerItem[], appName = "MIAnota") {
+export function toIcs(
+  items: FinancePlannerItem[],
+  appName = "MIAnota",
+  appointments: { id: string; title: string; date: string; time: string | null; notes?: string | null }[] = [],
+) {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${appName}//Planejamento//PT`];
   for (const i of items.filter((x) => x.status !== "pago")) {
     const d = i.date.replace(/-/g, "");
@@ -43,6 +49,13 @@ export function toIcs(items: FinancePlannerItem[], appName = "MIAnota") {
     lines.push("BEGIN:VEVENT", `UID:${i.id}@${appName.toLowerCase()}`, `DTSTART;VALUE=DATE:${d}`,
       `SUMMARY:${esc(`${i.type === "receita" ? "Receber" : "Pagar"}: ${i.title} (R$ ${value})`)}`,
       "END:VEVENT");
+  }
+  for (const a of appointments) {
+    const d = a.date.replace(/-/g, "");
+    const start = a.time ? `DTSTART:${d}T${a.time.replace(":", "")}00` : `DTSTART;VALUE=DATE:${d}`;
+    lines.push("BEGIN:VEVENT", `UID:compromisso-${a.id}@${appName.toLowerCase()}`, start, `SUMMARY:${esc(a.title)}`);
+    if (a.notes) lines.push(`DESCRIPTION:${esc(a.notes)}`);
+    lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");

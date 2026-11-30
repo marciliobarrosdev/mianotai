@@ -5,6 +5,7 @@
  * ainda falta perguntar, a prévia "Confira antes de eu registrar" e as respostas
  * curtas (CONFIRMAR / CANCELAR / VINCULAR). Não acessa banco nem IA.
  */
+import { APPOINTMENT_QUESTIONS, applyAppointmentNotesReply, appointmentMissing } from "./appointment-rules";
 import {
   intentNeedsPayment,
   isPaymentMethod,
@@ -46,6 +47,8 @@ export type Draft = {
   date?: string | null;
   /** Hora do compromisso (HH:MM), só em create_appointment. */
   time?: string | null;
+  notes?: string | null;
+  notesAsked?: boolean | null;
   frequency?: "semanal" | "quinzenal" | "mensal" | "anual" | null;
   targetCents?: number | null;
   deadline?: string | null;
@@ -121,6 +124,9 @@ export function normalize(value: unknown): Draft {
     paymentStatus: status === "paid" || status === "pending" ? status : null,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || "")) ? String(raw.date) : null,
     time: /^\d{2}:\d{2}$/.test(String(raw.time || "")) ? String(raw.time) : null,
+    notes: text(raw.notes, 500),
+    // null (não true/false) para o merge não apagar a marca "já perguntei".
+    notesAsked: raw.notesAsked === true ? true : null,
     frequency:
       frequency && ["semanal", "quinzenal", "mensal", "anual"].includes(frequency)
         ? (frequency as Draft["frequency"])
@@ -200,8 +206,7 @@ export function missing(draft: Draft) {
 export function missingBase(draft: Draft): string[] {
   if (draft.intent === "unknown") return ["intent"];
   if (draft.intent === "query_summary") return [];
-  if (draft.intent === "create_appointment")
-    return [!draft.summary ? "appointment" : "", !draft.date ? "appointment_date" : ""].filter(Boolean);
+  if (draft.intent === "create_appointment") return appointmentMissing(draft);
   if (draft.intent === "create_budget")
     return [
       !draft.categoryName && !draft.categoryId ? "category" : "",
@@ -238,6 +243,7 @@ export function question(field: string, context: FinanceContext) {
     return "O que você quer fazer: registrar um gasto, uma receita, criar um orçamento ou uma meta?";
   if (field === "summary")
     return "Qual é a descrição? Pode responder do seu jeito, como mercado, aluguel ou salário.";
+  if (APPOINTMENT_QUESTIONS[field] && field !== "appointment" && field !== "appointment_date") return APPOINTMENT_QUESTIONS[field];
   if (field === "appointment") return "Qual é o compromisso? Ex.: dentista, reunião com cliente.";
   if (field === "appointment_date")
     return "Para quando devo agendar? Pode responder amanhã às 15h, dia 10 ou a data completa.";
@@ -280,6 +286,7 @@ export function preview(draft: Draft) {
     draft.frequency ? `Frequência: ${draft.frequency}` : "",
     draft.date ? `Data: ${new Date(`${draft.date}T12:00:00`).toLocaleDateString("pt-BR")}` : "",
     draft.time ? `Hora: ${draft.time}` : "",
+    draft.intent === "create_appointment" && draft.notes ? `Observação: ${draft.notes}` : "",
   ].filter(Boolean);
   return lines.map((line) => `• ${line}`).join("\n");
 }
@@ -324,6 +331,7 @@ export function completeDraft(
   if (!draft.type && draft.intent === "record_expense") draft.type = "despesa";
   if (!draft.type && draft.intent === "record_income") draft.type = "receita";
   if (!draft.paymentStatus && draft.intent === "create_bill") draft.paymentStatus = "pending";
+  if (draft.intent === "create_appointment") applyAppointmentNotesReply(draft, message, previous);
   draft.missing = missing(draft);
   return draft;
 }

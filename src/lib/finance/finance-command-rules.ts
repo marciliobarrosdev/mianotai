@@ -7,6 +7,7 @@
  * decide o que perguntar → `previewFor` monta a confirmação. Nada é salvo sem confirmação.
  * Usado pelo chat do app (`finance-command.functions.ts`); testado em tests/finance-command-rules.test.ts.
  */
+import { APPOINTMENT_QUESTIONS, applyAppointmentNotesReply, appointmentMissing } from "./appointment-rules";
 import {
   intentNeedsPayment,
   isPaymentMethod,
@@ -50,6 +51,8 @@ export type FinanceCommandDraft = {
   paymentStatus?: PaymentStatus | null;
   date?: string | null;
   time?: string | null;
+  notes?: string | null;
+  notesAsked?: boolean | null;
   frequency?: "semanal" | "quinzenal" | "mensal" | "anual" | null;
   targetCents?: number | null;
   deadline?: string | null;
@@ -146,6 +149,9 @@ export function normalizeDraft(value: unknown): FinanceCommandDraft {
     paymentStatus: status === "paid" || status === "pending" ? status : null,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || "")) ? String(raw.date) : null,
     time: /^\d{2}:\d{2}$/.test(String(raw.time || "")) ? String(raw.time) : null,
+    notes: cleanString(raw.notes, 500),
+    // null (não true/false) para o merge não apagar a marca "já perguntei".
+    notesAsked: raw.notesAsked === true ? true : null,
     frequency:
       frequency === "semanal" ||
       frequency === "quinzenal" ||
@@ -233,8 +239,7 @@ export function requiredFields(draft: FinanceCommandDraft): string[] {
 export function requiredFieldsBase(draft: FinanceCommandDraft): string[] {
   if (draft.intent === "unknown") return ["intent"];
   if (draft.intent === "query_summary") return [];
-  if (draft.intent === "create_appointment")
-    return [!draft.summary ? "appointment" : "", !draft.date ? "appointment_date" : ""].filter(Boolean);
+  if (draft.intent === "create_appointment") return appointmentMissing(draft);
   if (draft.intent === "create_budget") {
     return [
       !draft.categoryName && !draft.categoryId ? "category" : "",
@@ -283,6 +288,11 @@ export function questionFor(field: string, context: FinanceContext) {
       message:
         "Qual é a descrição? Pode responder do seu jeito, por exemplo: mercado, aluguel ou salário.",
       quickReplies: [],
+    };
+  if (APPOINTMENT_QUESTIONS[field] && field !== "appointment_date" && field !== "appointment")
+    return {
+      message: APPOINTMENT_QUESTIONS[field],
+      quickReplies: field === "appointment_notes" ? ["Não"] : ["09:00", "14:00", "18:00"],
     };
   if (field === "appointment")
     return { message: "Qual é o compromisso? Ex.: dentista, reunião com cliente.", quickReplies: [] };
@@ -369,6 +379,7 @@ export function previewFor(draft: FinanceCommandDraft) {
       value: new Date(`${draft.date}T12:00:00`).toLocaleDateString("pt-BR"),
     });
   if (draft.time) rows.push({ label: "Hora", value: draft.time });
+  if (draft.intent === "create_appointment" && draft.notes) rows.push({ label: "Observação", value: draft.notes });
   return rows;
 }
 
@@ -388,7 +399,7 @@ REGRAS INEGOCIÁVEIS:
 - "gastei", "paguei", "comprei" significa despesa paga. "recebi", "caiu", "entrou" significa receita paga.
 - "conta", "boleto", "vai vencer", "tenho que pagar" ou "me lembre" significa create_bill e pagamento pendente.
 - "todo mês/semana/ano" significa create_recurring.
-- "agendar", "marcar", "lembrar de", "compromisso", "consulta", "reunião", "visita", "ligar para", "enviar mensagem para cliente", "follow-up", "entrega" ou qualquer evento sem valor a pagar significa create_appointment com summary (ex.: "Reunião com cliente", "Visita técnica", "Enviar mensagem para João"), date (YYYY-MM-DD) e time (HH:MM, só se dita). Não pede valor nem pagamento.
+- "agendar", "marcar", "lembrar de", "compromisso", "consulta", "reunião", "visita", "ligar para", "enviar mensagem para cliente", "follow-up", "entrega" ou qualquer evento sem valor a pagar significa create_appointment com summary (ex.: "Reunião com cliente", "Visita técnica", "Enviar mensagem para João"), date (YYYY-MM-DD), time (HH:MM, só se dita) e notes (observação, só se dita). Não pede valor nem pagamento.
 - Se o usuário pedir saldo, resumo, quanto gastou ou quanto entrou, use query_summary e queryPeriod today|week|month|all.
 - categoryId e accountId só podem vir do CONTEXTO REAL.
 - paymentMethod é obrigatório em gastos, receitas, contas e recorrências: use somente pix, cartao (cartão de crédito), dinheiro, transferencia, boleto, salario ou outro. Preencha apenas se a pessoa disser ou o comprovante mostrar; nunca invente — deixe null para a MIA perguntar.
@@ -399,7 +410,7 @@ REGRAS INEGOCIÁVEIS:
 
 INTENTS: record_expense, record_income, create_bill, create_budget, create_goal, create_recurring, create_appointment, query_summary, unknown.
 FORMATO:
-{"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"time":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}`;
+{"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"time":null,"notes":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}`;
 }
 
 /** Hoje no fuso de São Paulo (YYYY-MM-DD) — usado como data padrão de lançamentos. */
@@ -426,6 +437,7 @@ export function applyDraftDefaults(
   if (!draft.type && draft.intent === "record_expense") draft.type = "despesa";
   if (!draft.type && draft.intent === "record_income") draft.type = "receita";
   if (!draft.paymentStatus && draft.intent === "create_bill") draft.paymentStatus = "pending";
+  if (draft.intent === "create_appointment") applyAppointmentNotesReply(draft, userMessage, previous);
   draft.missing = requiredFields(draft);
   return draft as FinanceCommandDraft & { missing: string[] };
 }

@@ -146,7 +146,9 @@ export async function handleFinanceWhatsapp(input: {
     .limit(1)
     .maybeSingle();
   if (active.error) throw new Error(active.error.message);
-  if (active.data && isCancelReply(lower)) {
+  // "não" logo após "Quer acrescentar alguma observação?" significa "sem observação", não cancelar.
+  const awaitingNotes = (active.data?.draft as any)?.missing?.[0] === "appointment_notes";
+  if (active.data && !awaitingNotes && isCancelReply(lower)) {
     await input.db
       .from("marcia_ai_command")
       .update({ status: "cancelled" })

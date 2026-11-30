@@ -30,7 +30,7 @@ REGRAS:
 - conta/boleto/vai vencer/tenho que pagar/me lembre = create_bill pendente.
 - todo mês/semana/ano = create_recurring.
 - pedido de saldo/resumo/quanto gastei = query_summary.
-- agendar/marcar/lembrar de compromisso, consulta, reunião, visita, ligação, enviar mensagem para cliente, entrega ou outro evento (sem valor a pagar) = create_appointment com summary curto (ex.: "Reunião com cliente", "Enviar mensagem para João"), date (YYYY-MM-DD) e time (HH:MM, se dita). Não pede valor nem forma de pagamento.
+- agendar/marcar/lembrar de compromisso, consulta, reunião, visita, ligação, enviar mensagem para cliente, entrega ou outro evento (sem valor a pagar) = create_appointment com summary curto (ex.: "Reunião com cliente", "Enviar mensagem para João"), date (YYYY-MM-DD), time (HH:MM, se dita) e notes (observação, só se dita). Não pede valor nem forma de pagamento.
 - Em imagem, leia estabelecimento, total e data quando estiverem legíveis. Se não estiver seguro, deixe null.
 - categoryId/accountId só podem vir do CONTEXTO REAL.
 - paymentMethod é obrigatório em gastos, receitas, contas e recorrências: use somente pix, cartao (cartão de crédito), dinheiro, transferencia, boleto, salario ou outro. Preencha apenas se a pessoa disser ou o comprovante mostrar; nunca invente — deixe null para a MIA perguntar.
@@ -39,7 +39,7 @@ REGRAS:
 - Responda SOMENTE JSON válido.
 
 INTENTS: record_expense, record_income, create_bill, create_budget, create_goal, create_recurring, create_appointment, query_summary, unknown.
-FORMATO: {"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"time":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}` +
+FORMATO: {"intent":"...","type":null,"summary":null,"amountCents":null,"categoryId":null,"categoryName":null,"accountId":null,"accountName":null,"paymentMethod":null,"paymentStatus":null,"date":null,"time":null,"notes":null,"frequency":null,"targetCents":null,"deadline":null,"queryPeriod":null}` +
     extraSystem;
   const { lovableAiChat } = await import("@/lib/ai/lovable-ai.server");
   const prompt = `CONTEXTO REAL:\n${JSON.stringify(context)}\n\nRASCUNHO ANTERIOR:\n${JSON.stringify(previous)}\n\nNOVA MENSAGEM:\n${message}`;
