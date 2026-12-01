@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from "react";
 import {
+  CalendarClock,
   AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
@@ -35,6 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { FinancePlannerItem } from "@/lib/finance/finance-dashboard.functions";
+import type { Appointment } from "@/lib/finance/appointments.functions";
 import {
   PAYMENT_METHOD_LABELS,
   financeDayStatus,
@@ -94,6 +96,8 @@ export function PlannerView({
   toolbar,
   renderAskMia,
   summary,
+  appointments = [],
+  onOpenAppointment,
 }: {
   items: FinancePlannerItem[];
   month: Date;
@@ -108,6 +112,9 @@ export function PlannerView({
   toolbar?: ReactNode;
   renderAskMia?: (label: string) => ReactNode;
   summary?: import("@/lib/finance/summary-cards-rules").FinanceSummaryCards | null;
+  /** Compromissos da agenda, desenhados no dia certo (separados das contas). */
+  appointments?: Appointment[];
+  onOpenAppointment?: (id: string) => void;
 }) {
   const today = toIsoDate(new Date());
   const [selected, setSelected] = useState<string | null>(null);
@@ -122,6 +129,12 @@ export function PlannerView({
     for (const g of extras?.goals || []) if (g.deadline) map.set(g.deadline, [...(map.get(g.deadline) || []), g.name]);
     return map;
   }, [extras]);
+  const apptByDay = useMemo(() => {
+    const map = new Map<string, Appointment[]>();
+    for (const a of appointments) map.set(a.date, [...(map.get(a.date) || []), a]);
+    return map;
+  }, [appointments]);
+  const showAppts = filter === "todos" || filter === "compromissos";
   const dropProps = (iso: string) =>
     actions
       ? {
@@ -199,7 +212,7 @@ export function PlannerView({
   });
 
   const exportIcs = () => {
-    const blob = new Blob([toIcs(allMonthItems)], { type: "text/calendar;charset=utf-8" });
+    const blob = new Blob([toIcs(allMonthItems, "MIAnota", appointments.filter((a) => a.date.startsWith(monthKey)))], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `planejamento-${monthKey}.ics`;
@@ -213,6 +226,7 @@ export function PlannerView({
     { key: "despesa", label: "Saídas" },
     { key: "pendente", label: "Pendentes" },
     { key: "vencido", label: "Vencidos" },
+    { key: "compromissos", label: "Compromissos" },
   ];
 
   return (
@@ -314,6 +328,12 @@ export function PlannerView({
                     {goals.map((g) => (
                       <div key={g} className="flex items-center gap-1 rounded-md bg-[color:var(--brand-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[color:var(--brand-text)]"><Target className="size-3" /> {g}</div>
                     ))}
+                    {showAppts && (apptByDay.get(iso) || []).map((a) => (
+                      <button key={a.id} type="button" onClick={() => onOpenAppointment?.(a.id)} className="flex w-full items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-1 text-left text-[11px] text-sky-800 hover:bg-sky-500/20 dark:text-sky-300">
+                        <CalendarClock className="size-3 shrink-0" />
+                        <span className="min-w-0 truncate font-bold">{a.time ? `${a.time} ` : ""}{a.title}</span>
+                      </button>
+                    ))}
                     {dayItems.map((item) => {
                       const st = financeDayStatus(item, today);
                       return (
@@ -385,6 +405,25 @@ export function PlannerView({
                   {cell.day}
                   {goalsByDay.has(cell.iso) && <Target className="ml-0.5 inline size-3 text-[color:var(--brand-text)]" aria-label="Prazo de meta" />}
                 </span>
+                {showAppts && (apptByDay.get(cell.iso) || []).length > 0 && (
+                  <div className="mt-0.5 space-y-0.5">
+                    {(apptByDay.get(cell.iso) || []).slice(0, 2).map((a) => (
+                      <span
+                        key={a.id}
+                        data-appointment={a.id}
+                        title={`Compromisso: ${a.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenAppointment?.(a.id);
+                        }}
+                        className="flex items-center gap-0.5 truncate rounded bg-sky-500/15 px-0.5 text-[10px] font-bold leading-tight text-sky-800 dark:text-sky-300"
+                      >
+                        <CalendarClock className="size-2.5 shrink-0" />
+                        <span className="hidden truncate sm:inline">{a.time ? `${a.time} ` : ""}{a.title}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {dayItems.length > 0 && (
                   <>
                     <div className="mt-auto flex flex-wrap gap-0.5 sm:hidden">

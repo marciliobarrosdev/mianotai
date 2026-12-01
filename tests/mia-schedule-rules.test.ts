@@ -20,7 +20,7 @@ describe("aviso das 10h", () => {
 
 describe("agendamento pela MIA", () => {
   it("compromisso não pede valor nem pagamento", () => {
-    expect(missing(normalize({ intent: "create_appointment", summary: "Dentista", date: "2026-12-01", time: "15:00" }))).toEqual([]);
+    expect(missing(normalize({ intent: "create_appointment", summary: "Dentista", date: "2026-12-01", time: "15:00", notesAsked: true }))).toEqual([]);
   });
   it("sem data pergunta a data", () => {
     expect(missing(normalize({ intent: "create_appointment", summary: "Dentista" }))).toEqual(["appointment_date"]);

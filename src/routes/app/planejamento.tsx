@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { FinanceError, FinanceLoading } from "@/components/finance/finance-states";
 import { PlannerView } from "@/components/finance/planner-view";
 import { AppointmentsPanel } from "@/components/finance/appointments-panel";
+import { useAppointments } from "@/hooks/use-appointments";
 import { MiaChat } from "@/components/finance/mia-chat";
 import { useMiaFinanceChat } from "@/hooks/use-mia-finance-chat";
 import { getFinancePlanner, type FinancePlannerItem } from "@/lib/finance/finance-dashboard.functions";
@@ -57,6 +58,8 @@ function PlannerPage() {
     const last = new Date(month.getFullYear(), month.getMonth() + 1, 7);
     return { first: toIsoDate(first), last: toIsoDate(last) };
   }, [month]);
+  const appointments = useAppointments(companyId, range.first, range.last);
+  const [openAppointment, setOpenAppointment] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!companyId) return;
@@ -190,6 +193,8 @@ function PlannerPage() {
           loading={loading}
           actions={actions}
           extras={extras}
+          appointments={appointments.items}
+          onOpenAppointment={setOpenAppointment}
           toolbar={
             <>
               <ToolbarButton icon={<Plus className="size-3.5" />} onClick={() => setNewBill(true)}>Nova conta</ToolbarButton>
@@ -199,7 +204,14 @@ function PlannerPage() {
           aside={
             <>
             {companyId && (
-              <AppointmentsPanel companyId={companyId} first={range.first} last={range.last} defaultDate={toIsoDate(new Date())} />
+              <AppointmentsPanel
+                companyId={companyId}
+                defaultDate={toIsoDate(new Date())}
+                items={appointments.items}
+                onChanged={() => void appointments.refresh()}
+                openId={openAppointment}
+                onOpenIdChange={setOpenAppointment}
+              />
             )}
             {extras ? (
               <RecurrencesPanel

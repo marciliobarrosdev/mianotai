@@ -297,3 +297,8 @@ Também corrigido: no celular, "voltar" na conversa não reabre mais sozinha a p
 - **Formato "@lid":** o telefone real do remetente vem de `remoteJidAlt`/`senderPn` (`resolveEvolutionSender`), evitando vínculo com número errado.
 - **Busca de segurança:** a cada minuto (`/api/public/cron/whatsapp-poll`) o sistema confere o endereço de entrega e busca no servidor do WhatsApp mensagens recebidas nos últimos 30 minutos que ainda não foram gravadas, entregando à MIA sem duplicar. No Master → WhatsApp QR Code: botão "Buscar mensagens agora" e, em "Diagnóstico do canal", a hora da última entrega direta e da última busca.
 - **Testes:** `tests/evolution-inbound-rules.test.ts`, `tests/public-url.test.ts`.
+
+## Compromissos completos (30/11/2026)
+- A MIA (WhatsApp e chat do app) pede descrição, data e horário e pergunta uma vez por uma observação opcional antes de agendar.
+- Planejamento: cada compromisso pode ser visto, editado e excluído (com confirmação); o cadastro manual tem observação e exige horário.
+- Calendário (mês e semana) mostra os compromissos no dia, com filtro "Compromissos" e inclusão no arquivo de agenda exportado.
