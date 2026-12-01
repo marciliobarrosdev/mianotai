@@ -21,7 +21,9 @@ export function LandingHero({
   const prefersReduced = useReducedMotion();
   const [hydrated, setHydrated] = useState(false);
   const reduced = hydrated && prefersReduced;
-  useEffect(() => { setHydrated(true); }, []);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 80, damping: 20 });
   const sy = useSpring(my, { stiffness: 80, damping: 20 });
@@ -41,7 +43,10 @@ export function LandingHero({
         mx.set((e.clientX - r.left) / r.width - 0.5);
         my.set((e.clientY - r.top) / r.height - 0.5);
       }}
-      onPointerLeave={() => { mx.set(0); my.set(0); }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
       className="relative overflow-hidden px-5 pb-16 pt-28 sm:pt-32 lg:min-h-[100svh] lg:pb-20"
     >
       <div className="ln-aurora pointer-events-none absolute -inset-20" />
@@ -89,8 +94,8 @@ export function LandingHero({
             transition={{ delay: 0.95 }}
             className="mx-auto mt-6 max-w-lg text-base leading-7 text-ln-muted sm:text-lg lg:mx-0"
           >
-            {slogan} Mande um áudio, uma foto de nota ou uma mensagem no WhatsApp — o {brandName} organiza
-            gastos, contas e metas para você.
+            {slogan} Mande um áudio, uma foto de nota ou uma mensagem no WhatsApp, o {brandName} organiza gastos, contas
+            e metas para você.
           </motion.p>
 
           <motion.div
@@ -108,16 +113,27 @@ export function LandingHero({
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-ln-ink/30 to-transparent transition duration-700 group-hover:translate-x-full" />
               Começar grátis <ArrowRight className="size-4 transition group-hover:translate-x-1" />
             </motion.a>
-            <a href="#como-funciona" className="inline-flex h-14 items-center justify-center rounded-2xl ln-glass px-7 text-base font-semibold transition hover:bg-ln-surface">
+            <a
+              href="#como-funciona"
+              className="inline-flex h-14 items-center justify-center rounded-2xl ln-glass px-7 text-base font-semibold transition hover:bg-ln-surface"
+            >
               Ver como funciona
             </a>
           </motion.div>
 
           <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-semibold text-ln-muted lg:justify-start">
-            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-ln-lime" /> Sem cartão no plano grátis</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-ln-lime" /> Texto, áudio, foto e PDF</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-ln-lime" /> Responde em segundos</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-ln-lime" /> 7 dias grátis</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="size-4 text-ln-lime" /> Sem cartão no plano grátis
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="size-4 text-ln-lime" /> Texto, áudio, foto e PDF
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="size-4 text-ln-lime" /> Responde em segundos
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="size-4 text-ln-lime" /> 7 dias grátis
+            </span>
           </div>
         </div>
 
@@ -131,7 +147,10 @@ export function LandingHero({
           <motion.img
             style={reduced ? undefined : l2}
             src={miaFull}
-            width={367} height={1100} fetchPriority="high" decoding="async"
+            width={367}
+            height={1100}
+            fetchPriority="high"
+            decoding="async"
             alt={assistantName}
             className="pointer-events-none absolute bottom-10 left-0 z-20 w-[80px] object-contain drop-shadow-2xl min-[360px]:w-[104px] sm:left-4 sm:w-[155px] lg:-bottom-3 lg:left-0 lg:z-10 lg:w-[216px]"
           />
@@ -139,16 +158,36 @@ export function LandingHero({
             <LandingPhone assistantName={assistantName} face={face} />
           </motion.div>
 
-          <motion.div style={reduced ? undefined : l3} className="ln-glass absolute -top-14 right-0 z-20 hidden items-center gap-2.5 rounded-2xl bg-ln-surface/70 px-3.5 py-2.5 sm:flex">
-            <span className="grid size-8 place-items-center rounded-xl bg-wa-accent/20 text-wa-accent"><TrendingUp className="size-4" /></span>
-            <span className="text-[12px] leading-tight"><b className="block text-ln-ink">+ R$ 5.200,00</b><span className="text-ln-muted">Salário recebido</span></span>
+          <motion.div
+            style={reduced ? undefined : l3}
+            className="ln-glass absolute -top-14 right-0 z-20 hidden items-center gap-2.5 rounded-2xl bg-ln-surface/70 px-3.5 py-2.5 sm:flex"
+          >
+            <span className="grid size-8 place-items-center rounded-xl bg-wa-accent/20 text-wa-accent">
+              <TrendingUp className="size-4" />
+            </span>
+            <span className="text-[12px] leading-tight">
+              <b className="block text-ln-ink">+ R$ 5.200,00</b>
+              <span className="text-ln-muted">Salário recebido</span>
+            </span>
           </motion.div>
-          <motion.div style={reduced ? undefined : l1} className="ln-glass absolute -bottom-16 right-0 z-20 hidden items-center gap-2.5 rounded-2xl bg-ln-surface/70 px-3.5 py-2.5 sm:flex">
-            <span className="grid size-8 place-items-center rounded-xl bg-ln-magenta/20 text-ln-magenta"><Bell className="size-4" /></span>
-            <span className="text-[12px] leading-tight"><b className="block text-ln-ink">Conta de luz</b><span className="text-ln-muted">vence amanhã · R$ 182,37</span></span>
+          <motion.div
+            style={reduced ? undefined : l1}
+            className="ln-glass absolute -bottom-16 right-0 z-20 hidden items-center gap-2.5 rounded-2xl bg-ln-surface/70 px-3.5 py-2.5 sm:flex"
+          >
+            <span className="grid size-8 place-items-center rounded-xl bg-ln-magenta/20 text-ln-magenta">
+              <Bell className="size-4" />
+            </span>
+            <span className="text-[12px] leading-tight">
+              <b className="block text-ln-ink">Conta de luz</b>
+              <span className="text-ln-muted">vence amanhã · R$ 182,37</span>
+            </span>
           </motion.div>
-          <motion.div style={reduced ? undefined : l3} className="ln-glass absolute -bottom-7 left-0 z-20 hidden items-center gap-2 rounded-2xl bg-ln-surface/70 px-3 py-2 sm:flex lg:left-0">
-            <Zap className="size-4 text-ln-lime" /><span className="text-[12px] font-semibold">Registrado em 3s</span>
+          <motion.div
+            style={reduced ? undefined : l3}
+            className="ln-glass absolute -bottom-7 left-0 z-20 hidden items-center gap-2 rounded-2xl bg-ln-surface/70 px-3 py-2 sm:flex lg:left-0"
+          >
+            <Zap className="size-4 text-ln-lime" />
+            <span className="text-[12px] font-semibold">Registrado em 3s</span>
           </motion.div>
         </motion.div>
       </div>
