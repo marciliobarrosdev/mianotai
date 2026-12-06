@@ -1,3 +1,4 @@
+import { EVOLUTION_OFFLINE_MESSAGE, isEvolutionOfflineStatus } from "@/lib/whatsapp/evolution-error-rules";
 /* eslint-disable @typescript-eslint/no-explicit-any -- provider SDK payloads and auth context are intentionally dynamic */
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -146,8 +147,10 @@ export const testIntegration = createServerFn({ method: "POST" })
         if (!res) {
           const detail =
             lastNetworkError instanceof Error ? lastNetworkError.message : "sem resposta";
-          throw new Error(`O servidor Evolution não respondeu (${detail}).`);
+          console.error("Evolution test network error", detail);
+          throw new Error(EVOLUTION_OFFLINE_MESSAGE);
         }
+        if (isEvolutionOfflineStatus(res.status)) throw new Error(EVOLUTION_OFFLINE_MESSAGE);
         if (res.status === 401 || res.status === 403) throw new Error("A API Key foi recusada.");
         // Algumas versões da Evolution respondem 404 quando a chave foi aceita,
         // mas o nome filtrado não existe. Nesse probe isso confirma a autenticação.

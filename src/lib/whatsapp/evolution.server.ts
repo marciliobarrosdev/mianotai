@@ -1,5 +1,6 @@
 // Wrapper server-only para a Evolution API v2.
 // Arquivo *.server.ts é bloqueado do bundle client.
+import { EVOLUTION_OFFLINE_MESSAGE, isEvolutionOfflineStatus } from "./evolution-error-rules";
 
 const supportNumber = String(process.env.SUPPORT_WHATSAPP || "").replace(/\D/g, "");
 const SUPPORT_SUFFIX = supportNumber
@@ -43,6 +44,7 @@ async function evo<T = any>(path: string, init: RequestInit & { json?: any } = {
         ...init,
         headers,
         body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
+        signal: init.signal ?? AbortSignal.timeout(15_000),
       });
       if (![429, 502, 503, 504].includes(res.status) || attempt === attempts - 1) break;
     } catch (error) {
@@ -52,8 +54,8 @@ async function evo<T = any>(path: string, init: RequestInit & { json?: any } = {
     await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
   }
   if (!res) {
-    const message = networkError instanceof Error ? networkError.message : "falha de rede";
-    throw new Error(`Evolution API indisponível: ${message}.${SUPPORT_SUFFIX}`);
+    console.error("Evolution network error", networkError);
+    throw new Error(`${EVOLUTION_OFFLINE_MESSAGE}${SUPPORT_SUFFIX}`);
   }
   const text = await res.text();
   let data: any = null;
@@ -63,6 +65,10 @@ async function evo<T = any>(path: string, init: RequestInit & { json?: any } = {
     data = { raw: text };
   }
   if (!res.ok) {
+    if (isEvolutionOfflineStatus(res.status)) {
+      console.error(`Evolution HTTP ${res.status}`, text.slice(0, 300));
+      throw new Error(`${EVOLUTION_OFFLINE_MESSAGE}${SUPPORT_SUFFIX}`);
+    }
     const msg = data?.message || data?.error || text || `HTTP ${res.status}`;
     throw new Error(`Evolution API: ${msg}.${SUPPORT_SUFFIX}`);
   }
